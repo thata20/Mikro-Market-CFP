@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MIKRO MARKET - CFP MARKET</title>
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --primary-light: #1e6cb3;
+      --accent: #e8f1fa;
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --warn: #d97706;
+      --warn-bg: #fef3c7;
+      --ok: #16a34a;
+      --ok-bg: #dcfce7;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 84px; }
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: #fff; padding: 16px 18px; position: sticky; top: 0; z-index: 20;
+      box-shadow: 0 2px 10px rgba(15, 76, 129, 0.2);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    header h1 { font-size: 1.05rem; font-weight: 700; letter-spacing: 0.3px; }
+    .sync-badge { font-size: 0.72rem; background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 99px; }
+    main { max-width: 720px; margin: 0 auto; padding: 14px; }
+    .tab-page { display: none; }
+    .tab-page.active { display: block; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .card {
+      background: var(--card); border-radius: 14px; padding: 14px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06); border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .kpi-label { font-size: 0.75rem; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+    .kpi-value { font-size: 1.35rem; font-weight: 800; color: var(--primary); margin-top: 4px; }
+    .section-title { font-size: 0.95rem; font-weight: 700; color: var(--primary); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    label { font-size: 0.8rem; font-weight: 600; color: var(--muted); display: block; margin-bottom: 4px; }
+    input, select {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
+      font-size: 0.95rem; background: #fff; color: var(--text); margin-bottom: 10px;
+    }
+    .btn {
+      background: var(--primary); color: #fff; border: none; padding: 11px 14px;
+      border-radius: 10px; font-weight: 700; font-size: 0.9rem; cursor: pointer;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-sm { padding: 6px 12px; font-size: 0.8rem; border-radius: 8px; }
+    .btn-outline { background: var(--accent); color: var(--primary); }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); }
+    .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
+    .chip {
+      padding: 6px 12px; border-radius: 99px; background: #fff; border: 1px solid var(--border);
+      font-size: 0.8rem; font-weight: 600; color: var(--muted); white-space: nowrap; cursor: pointer;
+    }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .item-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 12px 0; border-bottom: 1px solid var(--border);
+    }
+    .item-row:last-child { border-bottom: none; }
+    .item-info h4 { font-size: 0.95rem; font-weight: 700; }
+    .item-meta { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 0.7rem; font-weight: 700; margin-top: 4px; }
+    .b-danger { background: var(--danger-bg); color: var(--danger); }
+    .b-warn { background: var(--warn-bg); color: var(--warn); }
+    .b-ok { background: var(--ok-bg); color: var(--ok); }
+    .qty-ctrl { display: flex; align-items: center; gap: 6px; }
+    .qty-btn {
+      width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--accent); color: var(--primary); font-size: 1.2rem; font-weight: 700; cursor: pointer;
+    }
+    .qty-num { min-width: 28px; text-align: center; font-weight: 800; font-size: 1rem; }
+    nav.bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
+      border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr);
+      z-index: 30; box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+    }
+    nav button {
+      background: none; border: none; padding: 10px 4px; color: var(--muted);
+      font-size: 0.72rem; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
+    }
+    nav button.active { color: var(--primary); }
+    nav button span.ico { font-size: 1.2rem; }
+    .empty { text-align: center; color: var(--muted); font-size: 0.85rem; padding: 18px 0; }
+    .row-flex { display: flex; gap: 8px; }
+    .row-flex > * { flex: 1; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>MIKRO MARKET</h1>
+      <div style="font-size:0.72rem; opacity:0.85;">CFP MARKET • Gestão & Estoque</div>
+    </div>
+    <div id="syncStatus" class="sync-badge">Conectando...</div>
+  </header>
+
+  <main>
+    <!-- PAINEL -->
+    <section id="tab-painel" class="tab-page active">
+      <div class="grid-2">
+        <div class="card">
+          <div class="kpi-label">Venda do Dia</div>
+          <div class="kpi-value" id="kpiDia">R$ 0,00</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Venda do Mês</div>
+          <div class="kpi-value" id="kpiMes">R$ 0,00</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Ticket Médio</div>
+          <div class="kpi-value" id="kpiTicket">R$ 0,00</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Itens Vendidos Hoje</div>
+          <div class="kpi-value" id="kpiItens">0</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Cálculo de Estoque Mínimo Inteligente</div>
+        <label>Dias de cobertura desejados: <strong id="lblCobertura">7</strong> dias</label>
+        <input type="range" id="rngCobertura" min="1" max="30" value="7" oninput="atualizarParametros()" />
+        <label>Margem de segurança: <strong id="lblMargem">20</strong>%</label>
+        <input type="range" id="rngMargem" min="0" max="100" step="5" value="20" oninput="atualizarParametros()" />
+        <div style="font-size:0.78rem; color:var(--muted);">
+          Fórmula: Média diária de vendas × Dias de cobertura × (1 + Margem).
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Reposição Urgente (Abaixo do Mínimo)</div>
+        <div id="listaReposicao"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Alertas de Validade (próximos 7 dias)</div>
+        <div id="listaValidadeAlerta"></div>
+      </div>
+    </section>
+
+    <!-- ESTOQUE -->
+    <section id="tab-estoque" class="tab-page">
+      <div class="card">
+        <div class="section-title">Novo / Editar Produto</div>
+        <input type="hidden" id="prodId" />
+        <input type="text" id="prodNome" placeholder="Nome do produto (ex.: Coca-Cola Lata)" />
+        <div class="row-flex">
+          <select id="prodCat">
+            <option value="Bebidas">Bebidas</option>
+            <option value="Mercearia">Mercearia</option>
+            <option value="Doces/Chocolates">Doces/Chocolates</option>
+            <option value="Congelados">Congelados</option>
+            <option value="Higiene/Limpeza">Higiene/Limpeza</option>
+          </select>
+          <input type="number" id="prodPreco" step="0.01" placeholder="Preço (R$)" />
+        </div>
+        <div class="row-flex">
+          <input type="number" id="prodQtd" placeholder="Qtd atual" />
+          <input type="number" id="prodMedia" step="0.1" placeholder="Média vendas/dia" />
+        </div>
+        <label>Data de validade (lote mais próximo)</label>
+        <input type="date" id="prodVal" />
+        <div class="row-flex">
+          <button class="btn" onclick="salvarProduto()">Salvar Produto</button>
+          <button class="btn btn-outline" onclick="limparFormProduto()">Limpar</button>
+        </div>
+      </div>
+
+      <input type="text" id="buscaProd" placeholder="Buscar produto..." oninput="renderEstoque()" />
+      <div class="chips" id="filtrosCat"></div>
+      <div class="card" id="listaEstoque"></div>
+    </section>
+
+    <!-- VALIDADES -->
+    <section id="tab-validades" class="tab-page">
+      <div class="card">
+        <div class="section-title">Controle de Validades (FEFO)</div>
+        <div id="listaValidades"></div>
+      </div>
+    </section>
+
+    <!-- VENDAS -->
+    <section id="tab-vendas" class="tab-page">
+      <div class="card">
+        <div class="section-title">Registrar Venda Manual</div>
+        <select id="vendaProd"></select>
+        <div class="row-flex">
+          <input type="number" id="vendaQtd" value="1" min="1" placeholder="Quantidade" />
+          <input type="text" id="vendaPedido" placeholder="Nº pedido (opcional)" />
+        </div>
+        <button class="btn" style="width:100%;" onclick="registrarVenda()">Lançar Venda</button>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <span>Histórico de Vendas</span>
+          <button class="btn btn-sm btn-outline" onclick="exportarCSV()">Exportar CSV</button>
+        </div>
+        <div id="listaVendas"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="active" onclick="abrirAba('painel', this)"><span class="ico">📊</span>Painel</button>
+    <button onclick="abrirAba('estoque', this)"><span class="ico">📦</span>Estoque</button>
+    <button onclick="abrirAba('validades', this)"><span class="ico">⏳</span>Validades</button>
+    <button onclick="abrirAba('vendas', this)"><span class="ico">💰</span>Vendas</button>
+  </nav>
+
+  <script>
+    const CATEGORIAS = ["Todas", "Bebidas", "Mercearia", "Doces/Chocolates", "Congelados", "Higiene/Limpeza"];
+    let catAtiva = "Todas";
+    let estado = {
+      produtos: [
+        { id: "p1", nome: "Água Mineral 500ml", cat: "Bebidas", preco: 4.00, qtd: 12, mediaDia: 3, validade: "" },
+        { id: "p2", nome: "Refrigerante Lata 350ml", cat: "Bebidas", preco: 6.50, qtd: 5, mediaDia: 2.5, validade: "" },
+        { id: "p3", nome: "Chocolate Barra 90g", cat: "Doces/Chocolates", preco: 9.90, qtd: 4, mediaDia: 1.2, validade: "" }
+      ],
+      vendas: [],
+      cobertura: 7,
+      margem: 20
+    };
+
+    try {
+      const local = localStorage.getItem("mikro_market_estado");
+      if (local) estado = JSON.parse(local);
+    } catch (e) {}
+
+    function salvarLocalENuvem() {
+      localStorage.setItem("mikro_market_estado", JSON.stringify(estado));
+      if (typeof window.salvarNaNuvem === "function") {
+        window.salvarNaNuvem(estado);
+      }
+      renderTudo();
+    }
+
+    window.aplicarDadosDaNuvem = (dados) => {
+      if (dados && Array.isArray(dados.produtos)) {
+        estado.produtos = dados.produtos;
+        estado.vendas = dados.vendas || [];
+        estado.cobertura = dados.cobertura ?? 7;
+        estado.margem = dados.margem ?? 20;
+        localStorage.setItem("mikro_market_estado", JSON.stringify(estado));
+        renderTudo();
+      }
+    };
+
+    function moeda(v) {
+      return (v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function estoqueMinimo(p) {
+      const base = (parseFloat(p.mediaDia) || 0) * (parseInt(estado.cobertura) || 7);
+      const fator = 1 + (parseInt(estado.margem) || 0) / 100;
+      return Math.ceil(base * fator);
+    }
+
+    function abrirAba(nome, btn) {
+      document.querySelectorAll(".tab-page").forEach(el => el.classList.remove("active"));
+      document.getElementById("tab-" + nome).classList.add("active");
+      document.querySelectorAll("nav.bottom-nav button").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+
+    function atualizarParametros() {
+      estado.cobertura = parseInt(document.getElementById("rngCobertura").value);
+      estado.margem = parseInt(document.getElementById("rngMargem").value);
+      document.getElementById("lblCobertura").textContent = estado.cobertura;
+      document.getElementById("lblMargem").textContent = estado.margem;
+      salvarLocalENuvem();
+    }
+
+    function salvarProduto() {
+      const id = document.getElementById("prodId").value;
+      const nome = document.getElementById("prodNome").value.trim();
+      if (!nome) return alert("Informe o nome do produto.");
+      const obj = {
+        id: id || "p" + Date.now(),
+        nome,
+        cat: document.getElementById("prodCat").value,
+        preco: parseFloat(document.getElementById("prodPreco").value) || 0,
+        qtd: parseInt(document.getElementById("prodQtd").value) || 0,
+        mediaDia: parseFloat(document.getElementById("prodMedia").value) || 0,
+        validade: document.getElementById("prodVal").value
+      };
+      if (id) {
+        const idx = estado.produtos.findIndex(p => p.id === id);
+        if (idx >= 0) estado.produtos[idx] = obj;
+      } else {
+        estado.produtos.push(obj);
+      }
+      limparFormProduto();
+      salvarLocalENuvem();
+    }
+
+    function limparFormProduto() {
+      ["prodId","prodNome","prodPreco","prodQtd","prodMedia","prodVal"].forEach(i => document.getElementById(i).value = "");
+    }
+
+    function editarProduto(id) {
+      const p = estado.produtos.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById("prodId").value = p.id;
+      document.getElementById("prodNome").value = p.nome;
+      document.getElementById("prodCat").value = p.cat;
+      document.getElementById("prodPreco").value = p.preco;
+      document.getElementById("prodQtd").value = p.qtd;
+      document.getElementById("prodMedia").value = p.mediaDia;
+      document.getElementById("prodVal").value = p.validade || "";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function alterarQtd(id, delta) {
+      const p = estado.produtos.find(x => x.id === id);
+      if (!p) return;
+      p.qtd = Math.max(0, (p.qtd || 0) + delta);
+      salvarLocalENuvem();
+    }
+
+    function excluirProduto(id) {
+      if (!confirm("Excluir este produto?")) return;
+      estado.produtos = estado.produtos.filter(p => p.id !== id);
+      salvarLocalENuvem();
+    }
+
+    function registrarVenda() {
+      const prodId = document.getElementById("vendaProd").value;
+      const qtd = parseInt(document.getElementById("vendaQtd").value) || 1;
+      const pedido = document.getElementById("vendaPedido").value.trim() || "ped-" + Date.now();
+      const p = estado.produtos.find(x => x.id === prodId);
+      if (!p) return;
+      p.qtd = Math.max(0, (p.qtd || 0) - qtd);
+      estado.vendas.unshift({
+        id: "v" + Date.now(),
+        pedido,
+        prodId: p.id,
+        nome: p.nome,
+        qtd,
+        total: (p.preco || 0) * qtd,
+        data: new Date().toISOString()
+      });
+      document.getElementById("vendaQtd").value = 1;
+      salvarLocalENuvem();
+    }
+
+    function estornarVenda(id) {
+      const v = estado.vendas.find(x => x.id === id);
+      if (!v) return;
+      const p = estado.produtos.find(x => x.id === v.prodId);
+      if (p) p.qtd += v.qtd;
+      estado.vendas = estado.vendas.filter(x => x.id !== id);
+      salvarLocalENuvem();
+    }
+
+    function diasAte(dataStr) {
+      if (!dataStr) return null;
+      const hoje = new Date(); hoje.setHours(0,0,0,0);
+      const d = new Date(dataStr + "T00:00:00");
+      return Math.ceil((d - hoje) / 86400000);
+    }
+
+    function renderPainel() {
+      document.getElementById("rngCobertura").value = estado.cobertura;
+      document.getElementById("rngMargem").value = estado.margem;
+      document.getElementById("lblCobertura").textContent = estado.cobertura;
+      document.getElementById("lblMargem").textContent = estado.margem;
+
+      const hojeStr = new Date().toISOString().slice(0, 10);
+      const mesStr = new Date().toISOString().slice(0, 7);
+      let dia = 0, mes = 0, itensHoje = 0;
+      const pedidosMes = {};
+      estado.vendas.forEach(v => {
+        if (v.data.startsWith(mesStr)) {
+          mes += v.total;
+          pedidosMes[v.pedido] = (pedidosMes[v.pedido] || 0) + v.total;
+        }
+        if (v.data.startsWith(hojeStr)) {
+          dia += v.total;
+          itensHoje += v.qtd;
+        }
+      });
+      const numPedidos = Object.keys(pedidosMes).length;
+      document.getElementById("kpiDia").textContent = moeda(dia);
+      document.getElementById("kpiMes").textContent = moeda(mes);
+      document.getElementById("kpiTicket").textContent = moeda(numPedidos ? mes / numPedidos : 0);
+      document.getElementById("kpiItens").textContent = itensHoje;
+
+      const rep = estado.produtos.filter(p => p.qtd < estoqueMinimo(p));
+      document.getElementById("listaReposicao").innerHTML = rep.length ? rep.map(p => `
+        <div class="item-row">
+          <div class="item-info">
+            <h4>${p.nome}</h4>
+            <div class="item-meta">Atual: <strong>${p.qtd}</strong> • Mínimo sugerido: <strong>${estoqueMinimo(p)}</strong></div>
+          </div>
+          <span class="badge b-danger">Repor ${estoqueMinimo(p) - p.qtd}</span>
+        </div>
+      `).join("") : '<div class="empty">Tudo certo! Nenhum produto abaixo do mínimo.</div>';
+
+      const val = estado.produtos.filter(p => {
+        const d = diasAte(p.validade);
+        return d !== null && d <= 7;
+      }).sort((a,b) => a.validade.localeCompare(b.validade));
+      document.getElementById("listaValidadeAlerta").innerHTML = val.length ? val.map(p => {
+        const d = diasAte(p.validade);
+        const cls = d < 0 ? "b-danger" : "b-warn";
+        const txt = d < 0 ? "Vencido" : `Vence em ${d}d`;
+        return `<div class="item-row"><div class="item-info"><h4>${p.nome}</h4><div class="item-meta">Qtd: ${p.qtd} • Data: ${p.validade}</div></div><span class="badge ${cls}">${txt}</span></div>`;
+      }).join("") : '<div class="empty">Nenhum produto vencendo nos próximos 7 dias.</div>';
+    }
+
+    function renderEstoque() {
+      document.getElementById("filtrosCat").innerHTML = CATEGORIAS.map(c =>
+        `<div class="chip ${c === catAtiva ? 'active' : ''}" onclick="catAtiva='${c}';renderEstoque()">${c}</div>`
+      ).join("");
+      const busca = (document.getElementById("buscaProd").value || "").toLowerCase();
+      const lista = estado.produtos.filter(p =>
+        (catAtiva === "Todas" || p.cat === catAtiva) &&
+        p.nome.toLowerCase().includes(busca)
+      );
+      document.getElementById("listaEstoque").innerHTML = lista.length ? lista.map(p => {
+        const min = estoqueMinimo(p);
+        const baixo = p.qtd < min;
+        return `
+          <div class="item-row">
+            <div class="item-info">
+              <h4>${p.nome}</h4>
+              <div class="item-meta">${p.cat} • ${moeda(p.preco)} • Mín: ${min}</div>
+              <div>
+                <span class="badge ${baixo ? 'b-danger' : 'b-ok'}">${baixo ? 'Abaixo do mínimo' : 'Estoque OK'}</span>
+                <button class="btn btn-sm btn-outline" style="margin-left:4px;" onclick="editarProduto('${p.id}')">Editar</button>
+                <button class="btn btn-sm btn-danger" onclick="excluirProduto('${p.id}')">Excluir</button>
+              </div>
+            </div>
+            <div class="qty-ctrl">
+              <button class="qty-btn" onclick="alterarQtd('${p.id}', -1)">−</button>
+              <span class="qty-num">${p.qtd}</span>
+              <button class="qty-btn" onclick="alterarQtd('${p.id}', 1)">+</button>
+            </div>
+          </div>
+        `;
+      }).join("") : '<div class="empty">Nenhum produto encontrado.</div>';
+    }
+
+    function renderValidades() {
+      const lista = estado.produtos.filter(p => p.validade).sort((a,b) => a.validade.localeCompare(b.validade));
+      document.getElementById("listaValidades").innerHTML = lista.length ? lista.map(p => {
+        const d = diasAte(p.validade);
+        const cls = d < 0 ? "b-danger" : (d <= 7 ? "b-warn" : "b-ok");
+        const txt = d < 0 ? "Vencido" : `${d} dias`;
+        return `
+          <div class="item-row">
+            <div class="item-info">
+              <h4>${p.nome}</h4>
+              <div class="item-meta">Qtd: ${p.qtd} • Validade: ${p.validade}</div>
+            </div>
+            <span class="badge ${cls}">${txt}</span>
+          </div>
+        `;
+      }).join("") : '<div class="empty">Cadastre datas de validade na aba Estoque.</div>';
+    }
+
+    function renderVendas() {
+      document.getElementById("vendaProd").innerHTML = estado.produtos.map(p =>
+        `<option value="${p.id}">${p.nome} (${moeda(p.preco)} • Qtd: ${p.qtd})</option>`
+      ).join("");
+      document.getElementById("listaVendas").innerHTML = estado.vendas.length ? estado.vendas.slice(0, 30).map(v => `
+        <div class="item-row">
+          <div class="item-info">
+            <h4>${v.nome} (${v.qtd}x)</h4>
+            <div class="item-meta">${moeda(v.total)} • ${new Date(v.data).toLocaleString("pt-BR")}</div>
+          </div>
+          <button class="btn btn-sm btn-danger" onclick="estornarVenda('${v.id}')">Estornar</button>
+        </div>
+      `).join("") : '<div class="empty">Nenhuma venda registrada ainda.</div>';
+    }
+
+    function exportarCSV() {
+      const linhas = ["Data,Pedido,Produto,Qtd,Total"];
+      estado.vendas.forEach(v => linhas.push(`"${v.data}","${v.pedido}","${v.nome}",${v.qtd},${v.total.toFixed(2)}`));
+      const blob = new Blob([linhas.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "vendas_mikro_market.csv";
+      a.click();
+    }
+
+    function renderTudo() {
+      renderPainel();
+      renderEstoque();
+      renderValidades();
+      renderVendas();
+    }
+    renderTudo();
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDrPx1_4zzMP67gF1J84TrBwKmAjAGMHZc",
+      authDomain: "mikro-market-cfp.firebaseapp.com",
+      projectId: "mikro-market-cfp",
+      storageBucket: "mikro-market-cfp.firebasestorage.app",
+      messagingSenderId: "331417055636",
+      appId: "1:331417055636:web:026473c457bfe481ce5f81",
+      measurementId: "G-MKW91F1VHJ"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const estadoRef = doc(db, "mikro_market", "estado_atual");
+    const statusEl = document.getElementById("syncStatus");
+
+    window.salvarNaNuvem = async (dados) => {
+      try {
+        statusEl.textContent = "Salvando...";
+        await setDoc(estadoRef, { ...dados, atualizadoEm: new Date().toISOString() });
+        statusEl.textContent = "Sincronizado";
+      } catch (e) {
+        statusEl.textContent = "Offline";
+        console.error(e);
+      }
+    };
+
+    onSnapshot(estadoRef, (snap) => {
+      statusEl.textContent = "Sincronizado";
+      if (snap.exists() && typeof window.aplicarDadosDaNuvem === "function") {
+        window.aplicarDadosDaNuvem(snap.data());
+      }
+    }, () => {
+      statusEl.textContent = "Erro Firebase";
+    });
+  </script>
+</body>
+</html>
